@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 *$py.class
+*.pyc
 
 # Virtual environment
 .venv/
@@ -33,3 +34,5 @@ Thumbs.db
 build/
 dist/
 *.egg-info/
+
+CLAUDE.md
