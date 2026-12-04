@@ -229,3 +229,39 @@ header nav a:not(.button):hover::after { width: 100%; }
     header nav { gap: .8rem; justify-content: center; }
     .stats-strip { margin: 1rem; }
 }
+
+/* ---------- Card text size and spacing fix ---------- */
+.product-grid .product-card {
+    height: auto;              /* stop cards stretching to a fixed height */
+    min-height: 0;
+}
+.product-card .card-content {
+    min-height: 0;
+    height: auto;
+    gap: .6rem;                /* even spacing between title, badge, text, price */
+}
+.product-card .card-content h3 {
+    font-size: 1.35rem !important;
+    font-weight: 700;
+    margin: 0 !important;
+}
+.product-card .card-content p {
+    font-size: 1.05rem !important;   /* description text */
+    line-height: 1.6;
+    margin: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex-grow: 0 !important;         /* removes the empty gap under the text */
+}
+.product-card .card-content .price-tag {
+    font-size: 1.3rem !important;
+    font-weight: 700;
+}
+.product-card .type-badge {
+    font-size: .8rem;
+    padding: .3rem .8rem;
+}
+.product-card .card-content .button {
+    margin-top: 1rem;          /* small, fixed gap instead of a big empty one */
+    font-size: .85rem;
+}
