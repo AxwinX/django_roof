@@ -1,50 +1,120 @@
 from django.shortcuts import get_object_or_404, render, redirect
+from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth.decorators import user_passes_test, login_required
-from django.contrib.auth import login, logout, authenticate
+from django.contrib.auth import login, logout
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
-from django.core.paginator import Paginator
-from .models import Product, Appointment, Enquiry, Service, Profile
-from .forms import AppointmentForm, ProductForm, EnquiryForm, ServiceForm, ProfileImageForm
+from django.db.models import Q, Count
+from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
-from django.db.models import Q
+
+from .models import Product, Appointment, Enquiry, Service, Profile
+from .forms import (
+    AppointmentForm, ProductForm, EnquiryForm, EnquiryStaffForm,
+    ServiceForm, ProfileImageForm,
+)
 from .pagination import paginate
 
+
+# =============================
+# Helpers
+# =============================
+
+STATUS_COLORS = {
+    'pending': 'warning',
+    'confirmed': 'primary',
+    'completed': 'success',
+    'cancelled': 'secondary',
+    'contacted': 'info',
+    'resolved': 'success',
+    'spam': 'danger',
+}
+
+
+def form_error_text(form):
+    """Turn a form's errors into one readable line for a flash message."""
+    parts = []
+    for field, errors in form.errors.items():
+        if field in form.fields:
+            label = form.fields[field].label or field.replace('_', ' ').title()
+        else:
+            label = ''
+        for error in errors:
+            parts.append(f"{label}: {error}" if label else str(error))
+    return " | ".join(parts)
+
+
+def status_breakdown(model):
+    """Return [{label, count, percent, color}] for every status of a model."""
+    counts = dict(model.objects.values_list('status').annotate(n=Count('id')))
+    total = sum(counts.values())
+    rows = []
+    for value, label in model.STATUS_CHOICES:
+        n = counts.get(value, 0)
+        rows.append({
+            'value': value,
+            'label': label,
+            'count': n,
+            'percent': round(n * 100 / total) if total else 0,
+            'color': STATUS_COLORS.get(value, 'secondary'),
+        })
+    return rows
+
+
+def staff_required(user):
+    return user.is_authenticated and user.is_staff
+
+
+# =============================
+# Public home page
+# =============================
 
 def home(request):
     products = Product.objects.filter(is_active=True)
     services = Service.objects.filter(is_active=True)
 
-    # Handle appointment form
+    # Create BOTH forms up front so the template never hits an undefined name
+    appointment_form = AppointmentForm()
+    enquiry_form = EnquiryForm()
+
     if request.method == 'POST':
+        contact_url = reverse('home') + '#contact'
+
         if 'appointment_submit' in request.POST:
             appointment_form = AppointmentForm(request.POST)
             if appointment_form.is_valid():
                 appointment_form.save()
-                messages.success(request, "Appointment booked! We'll get back to you within 24 hours.")
-                return redirect('home')
+                messages.success(
+                    request,
+                    "Appointment booked! We'll get back to you within 24 hours.",
+                )
+                return redirect(contact_url)
+            messages.error(request, form_error_text(appointment_form))
+
         elif 'enquiry_submit' in request.POST:
             enquiry_form = EnquiryForm(request.POST)
             if enquiry_form.is_valid():
                 enquiry_form.save()
-                messages.success(request, "Your enquiry has been submitted! We'll respond within 24 hours.")
-                return redirect('home')
-    else:
-        appointment_form = AppointmentForm()
-        enquiry_form = EnquiryForm()
+                messages.success(
+                    request,
+                    "Your enquiry has been submitted! We'll respond within 24 hours.",
+                )
+                return redirect(contact_url)
+            messages.error(request, form_error_text(enquiry_form))
 
     return render(request, 'index.html', {
         'products': products,
         'services': services,
         'appointment_form': appointment_form,
         'enquiry_form': enquiry_form,
+        'today': timezone.localdate(),
     })
 
 
-def staff_required(user):
-    return user.is_staff and user.is_authenticated
-
-
+# =============================
+# Dashboard (Staff Only)
+# =============================
 
 @user_passes_test(staff_required)
 def dashboard(request):
@@ -57,10 +127,13 @@ def dashboard(request):
         'product_active': Product.objects.filter(is_active=True).count(),
         'service_total': Service.objects.count(),
         'service_active': Service.objects.filter(is_active=True).count(),
+        'appointment_stats': status_breakdown(Appointment),
+        'enquiry_stats': status_breakdown(Enquiry),
         'recent_appointments': Appointment.objects.order_by('-created_at', '-pk')[:5],
         'recent_enquiries': Enquiry.objects.order_by('-created_at', '-pk')[:5],
     })
-    
+
+
 # =============================
 # Product Management (Staff Only)
 # =============================
@@ -79,8 +152,7 @@ def product_create(request):
             form.save()
             messages.success(request, "Product created successfully!")
             return redirect('product_list')
-        else:
-            messages.error(request, "Please correct the errors below.")
+        messages.error(request, "Please correct the errors below.")
     else:
         form = ProductForm()
     return render(request, 'product_form.html', {'form': form, "title": "Add Product"})
@@ -95,8 +167,7 @@ def product_update(request, pk):
             form.save()
             messages.success(request, "Product updated successfully!")
             return redirect('product_list')
-        else:
-            messages.error(request, "Please correct the errors below.")
+        messages.error(request, "Please correct the errors below.")
     else:
         form = ProductForm(instance=product)
     return render(request, 'product_form.html', {'form': form, "title": "Edit Product"})
@@ -105,19 +176,16 @@ def product_update(request, pk):
 @user_passes_test(staff_required)
 def product_delete(request, pk):
     product = get_object_or_404(Product, pk=pk)
-
     if request.method == "POST":
         product.delete()
         messages.success(request, "Product deleted successfully!")
         return redirect("product_list")
-    return render(request, "product_confirm_deletion.html", {
-        "product": product
-    })
+    return render(request, "product_confirm_deletion.html", {"product": product})
 
 
-
-# Appointment Management
-
+# =============================
+# Appointment Management (Staff Only)
+# =============================
 
 @user_passes_test(staff_required)
 def appointment_list(request):
@@ -162,7 +230,10 @@ def appointment_update(request, pk):
         if new_status in dict(Appointment.STATUS_CHOICES):
             appointment.status = new_status
             appointment.save()
-            messages.success(request, f"Appointment status updated to {new_status}.")
+            messages.success(
+                request,
+                f"Appointment status updated to {appointment.get_status_display()}.",
+            )
         return redirect('appointment_list')
     return render(request, 'appointment_update.html', {
         'appointment': appointment,
@@ -177,14 +248,12 @@ def appointment_delete(request, pk):
         appointment.delete()
         messages.success(request, "Appointment deleted successfully!")
         return redirect("appointment_list")
-    return render(request, "appointment_confirm_deletion.html", {
-        "appointment": appointment
-    })
+    return render(request, "appointment_confirm_deletion.html", {"appointment": appointment})
 
 
-
-# Enquiry Management (Staff)
-
+# =============================
+# Enquiry Management (Staff Only)
+# =============================
 
 @user_passes_test(staff_required)
 def enquiry_list(request):
@@ -223,19 +292,18 @@ def enquiry_detail(request, pk):
 def enquiry_update(request, pk):
     enquiry = get_object_or_404(Enquiry, pk=pk)
     if request.method == "POST":
-        form = EnquiryForm(request.POST, instance=enquiry)
+        form = EnquiryStaffForm(request.POST, instance=enquiry)   # includes status
         if form.is_valid():
             form.save()
             messages.success(request, "Enquiry updated successfully!")
             return redirect('enquiry_list')
-        else:
-            messages.error(request, "Please correct the errors below.")
+        messages.error(request, "Please correct the errors below.")
     else:
-        form = EnquiryForm(instance=enquiry)
+        form = EnquiryStaffForm(instance=enquiry)
     return render(request, 'enquiry_form.html', {
         'form': form,
         'enquiry': enquiry,
-        'title': "Update Enquiry"
+        'title': "Update Enquiry",
     })
 
 
@@ -246,12 +314,12 @@ def enquiry_delete(request, pk):
         enquiry.delete()
         messages.success(request, "Enquiry deleted successfully!")
         return redirect("enquiry_list")
-    return render(request, "enquiry_confirm_deletion.html", {
-        "enquiry": enquiry
-    })
+    return render(request, "enquiry_confirm_deletion.html", {"enquiry": enquiry})
 
 
-# Service operations
+# =============================
+# Service Management (Staff Only)
+# =============================
 
 @user_passes_test(staff_required)
 def service_list(request):
@@ -267,8 +335,7 @@ def service_create(request):
             form.save()
             messages.success(request, "Service created successfully!")
             return redirect('service_list')
-        else:
-            messages.error(request, "Please correct the errors below.")
+        messages.error(request, "Please correct the errors below.")
     else:
         form = ServiceForm()
     return render(request, 'service_form.html', {'form': form, "title": "Add Service"})
@@ -283,8 +350,7 @@ def service_update(request, pk):
             form.save()
             messages.success(request, "Service updated successfully!")
             return redirect('service_list')
-        else:
-            messages.error(request, "Please correct the errors below.")
+        messages.error(request, "Please correct the errors below.")
     else:
         form = ServiceForm(instance=service)
     return render(request, 'service_form.html', {'form': form, "title": "Edit Service"})
@@ -297,11 +363,12 @@ def service_delete(request, pk):
         service.delete()
         messages.success(request, "Service deleted successfully!")
         return redirect("service_list")
-    return render(request, "service_confirm_deletion.html", {
-        "service": service
-    })
+    return render(request, "service_confirm_deletion.html", {"service": service})
 
 
+# =============================
+# Authentication
+# =============================
 
 def signup_view(request):
     if request.user.is_authenticated:
@@ -314,8 +381,7 @@ def signup_view(request):
             login(request, user)
             messages.success(request, "Account created successfully! Welcome to SS India Roofing.")
             return redirect('home')
-        else:
-            messages.error(request, "Please correct the errors below.")
+        messages.error(request, "Please correct the errors below.")
     else:
         form = UserCreationForm()
 
@@ -329,16 +395,20 @@ def login_view(request):
     if request.method == 'POST':
         form = AuthenticationForm(request, data=request.POST)
         if form.is_valid():
-            username = form.cleaned_data.get('username')
-            password = form.cleaned_data.get('password')
-            user = authenticate(username=username, password=password)
-            if user is not None:
-                login(request, user)
-                messages.success(request, f"Welcome back, {username}!")
-                next_url = request.GET.get('next', 'home')
-                return redirect(next_url)
-        else:
-            messages.error(request, "Invalid username or password.")
+            user = form.get_user()
+            login(request, user)
+            messages.success(request, f"Welcome back, {user.username}!")
+
+            # Only follow ?next= if it points to THIS site (prevents open redirect)
+            next_url = request.GET.get('next') or request.POST.get('next') or 'home'
+            if next_url != 'home' and not url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                next_url = 'home'
+            return redirect(next_url)
+        messages.error(request, "Invalid username or password.")
     else:
         form = AuthenticationForm()
 
@@ -351,7 +421,9 @@ def logout_view(request):
     return redirect('home')
 
 
+# =============================
 # Profile Management
+# =============================
 
 @login_required
 def profile_view(request):
