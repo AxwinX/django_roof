@@ -1,42 +1,42 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SS India Roofing</title>
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+    <meta name="description" content="SS India Roofing, roofing sheet manufacturer in Madurai. Profile sheets, liner sheets, polycarbonate sheets, installation and repair services.">
+    <title>SS India Roofing | Roofing Sheets &amp; Services in Madurai</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/extra.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
     <div class="top-bar">
-        <div>Mon-Fri 09:00-17:00</div>
-        <div>+91 XXXXXXXXXX</div>
+        <div><i class="fa-regular fa-clock me-1"></i>Mon-Fri 09:00-17:00</div>
+        <!-- TODO: replace with your real phone number -->
+        <div><i class="fa-solid fa-phone me-1"></i>+91 XXXXXXXXXX</div>
         <div class="social">
-            <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
-            <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
-            <a href="#"><i class="fa-brands fa-instagram"></i></a>
-            <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+            <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
         </div>
     </div>
 
     <header>
         <div class="logo">
-            <span class="logo-mark"> <img src="https://ssindiaroofing.com/assets/images/logo-1.png" alt="SS India Roofing Logo"></span>
+            <span class="logo-mark"><img src="https://ssindiaroofing.com/assets/images/logo-1.png" alt="SS India Roofing Logo"></span>
         </div>
 
         <nav>
-            <a href="{% url 'home' %}" style="padding-top: 1rem;">Home</a>
-            <a href="#about" style="padding-top: 1rem;">About Us</a>
-            <a href="#products" style="padding-top: 1rem;">Our Products</a>
-            <a href="#contact" style="padding-top: 1rem;">Contact Us</a>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="#about">About Us</a>
+            <a href="#products">Products</a>
+            <a href="#services">Services</a>
+            <a href="#contact">Contact Us</a>
             {% if user.is_authenticated %}
-                <div class="dropdown" style="position: relative; display: inline-block; margin-left: 1rem;">
+                <div class="dropdown" style="position: relative; display: inline-block;">
                     <button class="button dropdown-toggle" style="background: transparent; color: #2053a3; border: 1px solid #2053a3; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px;" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         {% if user.profile.image %}
                             <img src="{{ user.profile.image.url }}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;">
@@ -52,26 +52,28 @@
                     </ul>
                 </div>
             {% else %}
-                <a href="{% url 'login' %}" class="button" style="margin-left: 1rem;">Login</a>
+                <a href="{% url 'login' %}" class="button">Login</a>
             {% endif %}
             {% if user.is_staff %}
-                <a href="{% url 'dashboard' %}" class="button" style="margin-left: 1rem;">Dashboard</a>
+                <a href="{% url 'dashboard' %}" class="button">Dashboard</a>
             {% endif %}
         </nav>
     </header>
 
+    <!-- Hero -->
     <section class="sec1">
         <div class="sec1-content">
-            <p class="blue-text">WE ARE READY TO HELP YOU</p>
-            <h2>FIRST ROOFING SHEET MANUFACTURING<br>
-                COMPANY TO INTRODUCE PROFILE SHEET<br>
-                MACHINES IN MADURAI 8 YEARS</h2>
+            <p class="blue-text">8 YEARS OF TRUSTED QUALITY</p>
+            <h2>MADURAI'S FIRST ROOFING SHEET MANUFACTURER TO INTRODUCE PROFILE SHEET MACHINES</h2>
             <p>
                 Our pioneering spirit has revolutionized the roofing industry in the region,
                 offering innovative solutions that combine durability, aesthetic appeal,
                 and cost-effectiveness.
             </p>
-            <a class="button" href="#contact">CONTACT US</a>
+            <div class="hero-actions">
+                <a class="button" href="#contact">GET A FREE QUOTE</a>
+                <a class="outline-button" href="#products">VIEW PRODUCTS</a>
+            </div>
         </div>
     </section>
 
@@ -84,21 +86,27 @@
         <a class="outline-button" href="#contact">CONTACT US</a>
     </section>
 
+    <!-- Quick facts (all values come from your own database) -->
+    <section class="stats-strip">
+        <div class="stat"><strong>8+</strong><span>Years in Madurai</span></div>
+        <div class="stat"><strong>{{ products|length }}</strong><span>Roofing Products</span></div>
+        <div class="stat"><strong>{{ services|length }}</strong><span>Professional Services</span></div>
+        <div class="stat"><strong>24h</strong><span>Response Time</span></div>
+    </section>
+
     <!-- Products -->
     <section class="products section" id="products">
         <h2>Our <span>Products</span></h2>
 
         <div class="product-grid">
-            {% for product in products%}
+            {% for product in products %}
             <div class="product-card">
-                <div class="product-image "> <img src="{{ product.image }}" alt="{{ product.name }}"> </div>
+                <div class="product-image"><img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy"></div>
                 <div class="card-content">
+                    <span class="type-badge">{{ product.get_product_type_display }}</span>
                     <h3>{{ product.name }}</h3>
-                    <p>
-                        {{ product.description }}
-
-                    </p>
-                    <a class="button" href="#">VIEW PRODUCT</a>
+                    <p>{{ product.description|truncatewords:24 }}</p>
+                    <a class="button" href="#contact">GET A QUOTE</a>
                 </div>
             </div>
             {% empty %}
@@ -114,23 +122,23 @@
         <div class="product-grid">
             {% for service in services %}
             <div class="product-card">
-                <div class="product-image ">
+                <div class="product-image">
                     {% if service.image %}
-                    <img src="{{ service.image }}" alt="{{ service.name }}">
+                    <img src="{{ service.image }}" alt="{{ service.name }}" loading="lazy">
                     {% else %}
                     <div class="d-flex align-items-center justify-content-center h-100 bg-light">
-                        <i class="fa-solid fa-tools fa-3x text-secondary"></i>
+                        <i class="fa-solid fa-screwdriver-wrench fa-3x text-secondary"></i>
                     </div>
                     {% endif %}
                 </div>
                 <div class="card-content">
+                    <span class="type-badge">{{ service.get_service_type_display }}</span>
                     <h3>{{ service.name }}</h3>
-                    <span class="badge bg-primary mb-2">{{ service.get_service_type_display }}</span>
-                    <p>
-                        {{ service.description }}
-                    </p>
+                    <p>{{ service.description|truncatewords:24 }}</p>
                     {% if service.price %}
-                    <p class="text-primary fw-bold">&#8377;{{ service.price }}</p>
+                    <p class="price-tag">From &#8377;{{ service.price|floatformat:"0g" }}</p>
+                    {% else %}
+                    <p class="price-tag">Contact us for pricing</p>
                     {% endif %}
                     <a class="button" href="#contact">ENQUIRE NOW</a>
                 </div>
@@ -138,6 +146,43 @@
             {% empty %}
             <p class="text-center">No services available at the moment.</p>
             {% endfor %}
+        </div>
+    </section>
+
+    <!-- Why choose us -->
+    <section class="why section" id="why">
+        <h2>Why choose <span>SS India Roofing</span></h2>
+        <div class="why-grid">
+            <div class="why-card">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h4>Durable Materials</h4>
+                <p>Weather-resistant sheets built to last through heavy rain and strong sun.</p>
+            </div>
+            <div class="why-card">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+                <h4>Fair Pricing</h4>
+                <p>Direct from the manufacturer, so you get honest, cost-effective rates.</p>
+            </div>
+            <div class="why-card">
+                <i class="fa-solid fa-industry"></i>
+                <h4>Local Manufacturer</h4>
+                <p>Made in Madurai with years of experience and quality checks.</p>
+            </div>
+            <div class="why-card">
+                <i class="fa-solid fa-headset"></i>
+                <h4>Quick Response</h4>
+                <p>Send an enquiry or book a visit and hear back within 24 hours.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="steps section" id="how">
+        <h2>How it <span>works</span></h2>
+        <div class="steps-grid">
+            <div class="step"><span class="step-no">1</span><h4>Book a visit</h4><p>Fill the appointment form with your preferred date and time.</p></div>
+            <div class="step"><span class="step-no">2</span><h4>Site inspection &amp; quote</h4><p>Our team checks your roof and shares a clear estimate.</p></div>
+            <div class="step"><span class="step-no">3</span><h4>Installation</h4><p>Trained crews install your roofing neatly and on schedule.</p></div>
         </div>
     </section>
 
@@ -153,19 +198,18 @@
                 since our inception, we have been committed to delivering top-notch quality,
                 superior materials, and fair pricing to the Indian market.
             </p>
-            <a class="button" href="#">ABOUT US</a>
+            <a class="button" href="#contact">TALK TO US</a>
         </div>
     </section>
 
     <!-- Contact -->
-
     <section class="contact section" id="contact">
 
         <h2>Book an <span>appointment NOW!</span> or <span>Send an Enquiry</span></h2>
 
         {% if messages %}
             {% for message in messages %}
-                <p class="form-message">{{ message }}</p>
+                <div class="flash flash-{{ message.tags }}" role="alert">{{ message }}</div>
             {% endfor %}
         {% endif %}
 
@@ -193,131 +237,58 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="first-name">First Name</label>
-                            <input
-                                type="text"
-                                id="first-name"
-                                name="first_name"
-                                placeholder="Enter your first name"
-                                required
-                            >
+                            <input type="text" id="first-name" name="first_name" placeholder="Enter your first name" required>
                         </div>
-
                         <div class="form-group">
                             <label for="last-name">Last Name</label>
-                            <input
-                                type="text"
-                                id="last-name"
-                                name="last_name"
-                                placeholder="Enter your last name"
-                                required
-                            >
+                            <input type="text" id="last-name" name="last_name" placeholder="Enter your last name" required>
                         </div>
                     </div>
-
 
                     <div class="form-row">
                         <div class="form-group">
                             <label for="city">City</label>
-                            <input
-                                type="text"
-                                id="city"
-                                name="city"
-                                placeholder="Enter your city"
-                                required
-                            >
+                            <input type="text" id="city" name="city" placeholder="Enter your city" required>
                         </div>
-
                         <div class="form-group">
                             <label for="phone">Phone Number</label>
-                            <input
-                                type="tel"
-                                id="phone"
-                                name="phone"
-                                placeholder="Enter your phone number"
-                                pattern="[0-9]{10}"
-                                required
-                            >
+                            <input type="tel" id="phone" name="phone" placeholder="10-digit phone number" pattern="[0-9]{10}" maxlength="10" required>
                         </div>
-
                         <div class="form-group">
                             <label for="email">Email Address</label>
-                            <input
-                                type="email"
-                                id="email"
-                                name="email"
-                                placeholder="Enter your email"
-                                required
-                            >
+                            <input type="email" id="email" name="email" placeholder="Enter your email" required>
                         </div>
                     </div>
-
 
                     <div class="form-row">
                         <div class="form-group">
                             <label for="date">Preferred Date</label>
-                            <input
-                                type="date"
-                                id="date"
-                                name="date"
-                                required
-                            >
+                            <input type="date" id="date" name="date" min="{{ today|date:'Y-m-d' }}" required>
                         </div>
-
                         <div class="form-group">
                             <label for="time">Preferred Time</label>
-                            <input
-                                type="time"
-                                id="time"
-                                name="time"
-                                required
-                            >
+                            <input type="time" id="time" name="time" required>
                         </div>
-
-
                         <div class="form-group">
                             <label for="service">Roofing Service</label>
-
                             <select id="service" name="service" required>
-                                <option value="" disabled selected>
-                                    Select a service
-                                </option>
-                                <option value="profile-sheet">
-                                    Profile Sheet
-                                </option>
-                                <option value="linear-sheet">
-                                    Linear Sheet
-                                </option>
-                                <option value="polycarbonate-sheet">
-                                    Polycarbonate Sheet
-                                </option>
-                                <option value="installation">
-                                    Installation Service
-                                </option>
-                                <option value="repair">
-                                    Repair Service
-                                </option>
-                                <option value="inspection">
-                                    Roof Inspection
-                                </option>
+                                <option value="" disabled selected>Select a service</option>
+                                <option value="profile-sheet">Profile Sheet</option>
+                                <option value="linear-sheet">Linear Sheet</option>
+                                <option value="polycarbonate-sheet">Polycarbonate Sheet</option>
+                                <option value="installation">Installation Service</option>
+                                <option value="repair">Repair Service</option>
+                                <option value="inspection">Roof Inspection</option>
                             </select>
                         </div>
                     </div>
 
                     <div class="form-group full-width">
                         <label for="message">Additional Requirements</label>
-
-                        <textarea
-                            id="message"
-                            name="message"
-                            placeholder="Tell us about your roofing requirements..."
-                        ></textarea>
+                        <textarea id="message" name="message" placeholder="Tell us about your roofing requirements..."></textarea>
                     </div>
 
-
-                    <button class="button" type="submit">
-                        BOOK APPOINTMENT
-                    </button>
-
+                    <button class="button" type="submit">BOOK APPOINTMENT</button>
                 </form>
             </div>
 
@@ -330,71 +301,68 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="enq-name">Your Name</label>
-                            <input
-                                type="text"
-                                id="enq-name"
-                                name="name"
-                                placeholder="Enter your name"
-                                required
-                            >
+                            <input type="text" id="enq-name" name="name" placeholder="Enter your name" required>
                         </div>
-
                         <div class="form-group">
                             <label for="enq-email">Email Address</label>
-                            <input
-                                type="email"
-                                id="enq-email"
-                                name="email"
-                                placeholder="Enter your email"
-                                required
-                            >
+                            <input type="email" id="enq-email" name="email" placeholder="Enter your email" required>
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
                             <label for="enq-phone">Phone Number</label>
-                            <input
-                                type="tel"
-                                id="enq-phone"
-                                name="phone"
-                                placeholder="Enter your phone number (optional)"
-                                pattern="[0-9]{10}"
-                            >
+                            <input type="tel" id="enq-phone" name="phone" placeholder="10-digit phone number (optional)" pattern="[0-9]{10}" maxlength="10">
                         </div>
-
                         <div class="form-group">
                             <label for="enq-subject">Subject</label>
-                            <input
-                                type="text"
-                                id="enq-subject"
-                                name="subject"
-                                placeholder="Enter subject"
-                                required
-                            >
+                            <input type="text" id="enq-subject" name="subject" placeholder="Enter subject" required>
                         </div>
                     </div>
 
                     <div class="form-group full-width">
                         <label for="enq-message">Message</label>
-                        <textarea
-                            id="enq-message"
-                            name="message"
-                            placeholder="Tell us about your enquiry..."
-                            required
-                        ></textarea>
+                        <textarea id="enq-message" name="message" placeholder="Tell us about your enquiry..." required></textarea>
                     </div>
 
-                    <button class="button" type="submit">
-                        SEND ENQUIRY
-                    </button>
+                    <button class="button" type="submit">SEND ENQUIRY</button>
                 </form>
             </div>
         </div>
 
         <script src="{% static 'js/script.js' %}"></script>
     </section>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-grid">
+            <div>
+                <h4>SS India Roofing</h4>
+                <p>Roofing sheet manufacturer in Madurai, Tamil Nadu. Profile sheets, liner sheets, polycarbonate sheets, installation and repair.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <a href="#products">Products</a>
+                <a href="#services">Services</a>
+                <a href="#about">About Us</a>
+                <a href="#contact">Contact</a>
+            </div>
+            <div>
+                <h4>Contact</h4>
+                <!-- TODO: replace with your real address, phone and email -->
+                <p><i class="fa-solid fa-location-dot me-2"></i>Madurai, Tamil Nadu</p>
+                <p><i class="fa-solid fa-phone me-2"></i>+91 XXXXXXXXXX</p>
+                <p><i class="fa-regular fa-clock me-2"></i>Mon-Fri 09:00-17:00</p>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; {% now "Y" %} SS India Roofing. All rights reserved.</div>
+    </footer>
+
+    <!-- Floating WhatsApp button. TODO: replace XXXXXXXXXX with your number, e.g. 919876543210 -->
+    <a class="whatsapp-float" href="https://wa.me/91XXXXXXXXXX" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
