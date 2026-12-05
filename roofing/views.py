@@ -17,9 +17,8 @@ from .forms import (
 from .pagination import paginate
 
 
-# =============================
+
 # Helpers
-# =============================
 
 STATUS_COLORS = {
     'pending': 'warning',
@@ -66,9 +65,9 @@ def staff_required(user):
     return user.is_authenticated and user.is_staff
 
 
-# =============================
+
 # Public home page
-# =============================
+
 
 def home(request):
     products = Product.objects.filter(is_active=True)
@@ -112,9 +111,8 @@ def home(request):
     })
 
 
-# =============================
 # Dashboard (Staff Only)
-# =============================
+
 
 @user_passes_test(staff_required)
 def dashboard(request):
@@ -134,9 +132,9 @@ def dashboard(request):
     })
 
 
-# =============================
+
 # Product Management (Staff Only)
-# =============================
+
 
 @user_passes_test(staff_required)
 def product_list(request):
@@ -183,9 +181,9 @@ def product_delete(request, pk):
     return render(request, "product_confirm_deletion.html", {"product": product})
 
 
-# =============================
+
 # Appointment Management (Staff Only)
-# =============================
+
 
 @user_passes_test(staff_required)
 def appointment_list(request):
@@ -251,9 +249,9 @@ def appointment_delete(request, pk):
     return render(request, "appointment_confirm_deletion.html", {"appointment": appointment})
 
 
-# =============================
+
 # Enquiry Management (Staff Only)
-# =============================
+
 
 @user_passes_test(staff_required)
 def enquiry_list(request):
@@ -317,9 +315,9 @@ def enquiry_delete(request, pk):
     return render(request, "enquiry_confirm_deletion.html", {"enquiry": enquiry})
 
 
-# =============================
+
 # Service Management (Staff Only)
-# =============================
+
 
 @user_passes_test(staff_required)
 def service_list(request):
@@ -366,9 +364,9 @@ def service_delete(request, pk):
     return render(request, "service_confirm_deletion.html", {"service": service})
 
 
-# =============================
+
 # Authentication
-# =============================
+
 
 def signup_view(request):
     if request.user.is_authenticated:
@@ -421,9 +419,9 @@ def logout_view(request):
     return redirect('home')
 
 
-# =============================
+
 # Profile Management
-# =============================
+
 
 @login_required
 def profile_view(request):
@@ -435,7 +433,7 @@ def profile_view(request):
             form.save()
             messages.success(request, "Profile image updated successfully!")
             return redirect("profile")
-        # validation errors are shown inline by the template
+
     else:
         form = ProfileImageForm(instance=profile)
 
